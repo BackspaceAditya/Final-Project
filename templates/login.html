@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Login - JustEat{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 400px; margin: 4rem auto; padding: 2rem;">
+    <div class="card">
+        <div class="card-header text-center">
+            <h2>Welcome Back</h2>
+            <p class="text-secondary">Sign in to your JustEat account</p>
+        </div>
+        <div class="card-body">
+            <form method="POST" id="loginForm">
+                <div class="form-group">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" id="username" name="username" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" name="password" class="form-control" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-large" style="width: 100%;">
+                    Sign In
+                </button>
+            </form>
+            
+            <div class="text-center mt-3">
+                <a href="{{ url_for('reset_password') }}" class="text-primary">Forgot your password?</a>
+            </div>
+            
+        </div>
+    </div>
+    
+</div>
+
+<script>
+    // Form validation
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+        if (!validateForm('loginForm')) {
+            e.preventDefault();
+        }
+    });
+</script>
+{% endblock %}

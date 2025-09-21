@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - JustEat{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 700px; padding: 2rem 0;">
+    <div class="card">
+        <div class="card-header">
+            <h2>Your Profile</h2>
+            <p class="text-secondary">Update your account information</p>
+        </div>
+        <div class="card-body">
+            <form method="POST">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-control" value="{{ current_user.username }}" disabled>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email <span class="text-danger">*</span></label>
+                    <input type="email" name="email" class="form-control" value="{{ current_user.email }}" 
+                           required minlength="5" maxlength="200" 
+                           placeholder="Enter your email address">
+                </div>
+
+                {% if current_user.role == 'customer' %}
+                <div class="form-group">
+                    <label class="form-label">Phone <span class="text-danger">*</span></label>
+                    <input type="text" name="phone" class="form-control" value="{{ current_user.phone or '' }}" 
+                           required minlength="5" maxlength="200" 
+                           placeholder="Enter your phone number">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Address <span class="text-danger">*</span></label>
+                    <input type="text" name="address" class="form-control" value="{{ current_user.address or '' }}" 
+                           required minlength="5" maxlength="200" 
+                           placeholder="Enter your address">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Preferred Diet <span class="text-danger">*</span></label>
+                    <select name="preferred_diet" class="form-control" required>
+                        <option value="">Select your preferred diet</option>
+                        <option value="all" {% if current_user.preferred_diet == 'all' %}selected{% endif %}>All</option>
+                        <option value="veg" {% if current_user.preferred_diet == 'veg' %}selected{% endif %}>Vegetarian</option>
+                        <option value="non_veg" {% if current_user.preferred_diet == 'non_veg' %}selected{% endif %}>Non-Vegetarian</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Dietary Restrictions <span class="text-danger">*</span></label>
+                    <textarea name="dietary_restrictions" class="form-control" rows="3" 
+                              required minlength="5" maxlength="200" 
+                              placeholder="Enter any dietary restrictions or allergies">{{ current_user.dietary_restrictions or '' }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Preferred Cuisines</label>
+                    <div class="cuisine-checkboxes">
+                        <label><input type="checkbox" name="preferred_cuisines" value="Italian" {% if 'Italian' in current_user.get_preferred_cuisines_list() %}checked{% endif %}> Italian</label>
+                        <label><input type="checkbox" name="preferred_cuisines" value="American" {% if 'American' in current_user.get_preferred_cuisines_list() %}checked{% endif %}> American</label>
+                        <label><input type="checkbox" name="preferred_cuisines" value="Japanese" {% if 'Japanese' in current_user.get_preferred_cuisines_list() %}checked{% endif %}> Japanese</label>
+                        <label><input type="checkbox" name="preferred_cuisines" value="Mexican" {% if 'Mexican' in current_user.get_preferred_cuisines_list() %}checked{% endif %}> Mexican</label>
+                        <label><input type="checkbox" name="preferred_cuisines" value="Chinese" {% if 'Chinese' in current_user.get_preferred_cuisines_list() %}checked{% endif %}> Chinese</label>
+                        <label><input type="checkbox" name="preferred_cuisines" value="Indian" {% if 'Indian' in current_user.get_preferred_cuisines_list() %}checked{% endif %}> Indian</label>
+                        <label><input type="checkbox" name="preferred_cuisines" value="Thai" {% if 'Thai' in current_user.get_preferred_cuisines_list() %}checked{% endif %}> Thai</label>
+                        <label><input type="checkbox" name="preferred_cuisines" value="Mediterranean" {% if 'Mediterranean' in current_user.get_preferred_cuisines_list() %}checked{% endif %}> Mediterranean</label>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .cuisine-checkboxes {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+    }
+    
+    .cuisine-checkboxes label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: normal;
+        cursor: pointer;
+    }
+    
+    .cuisine-checkboxes input[type="checkbox"] {
+        margin: 0;
+    }
+    
+    .text-danger {
+        color: #dc3545;
+    }
+    
+    .form-control:invalid {
+        border-color: #dc3545;
+    }
+    
+    .form-control:valid {
+        border-color: #28a745;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    
+    // Check for flash messages and show toast notifications
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                {% if category == 'success' %}
+                    showToast('✅ {{ message }}', 'success');
+                {% elif category == 'error' %}
+                    showToast('❌ {{ message }}', 'error');
+                {% else %}
+                    showToast('ℹ️ {{ message }}', 'info');
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    // Add form validation
+    form.addEventListener('submit', function(e) {
+        // Check if any required fields are empty
+        const emptyFields = [];
+        requiredFields.forEach(field => {
+            if (!field.value.trim()) {
+                emptyFields.push(getFieldDisplayName(field.name));
+            }
+        });
+        
+        if (emptyFields.length > 0) {
+            e.preventDefault();
+            if (emptyFields.length === 1) {
+                showToast(`❌ ${emptyFields[0]} is required`, 'error');
+            } else {
+                showToast(`❌ Please fill in: ${emptyFields.join(', ')}`, 'error');
+            }
+            return;
+        }
+        
+        if (!validateProfileForm()) {
+            e.preventDefault();
+        } else {
+            // Show loading toast for successful validation
+            showToast('💾 Saving profile changes...', 'info');
+        }
+    });
+    
+    // Real-time validation
+    const requiredFields = form.querySelectorAll('[required]');
+    requiredFields.forEach(field => {
+        field.addEventListener('blur', function() {
+            validateField(this);
+        });
+        
+        field.addEventListener('input', function() {
+            if (this.classList.contains('error')) {
+                validateField(this);
+            }
+        });
+    });
+    
+    function validateProfileForm() {
+        let isValid = true;
+        let errorMessages = [];
+        
+        requiredFields.forEach(field => {
+            if (!validateField(field)) {
+                isValid = false;
+                const value = field.value.trim();
+                const fieldName = field.name;
+                let errorMessage = '';
+                
+                // Get specific error message for toast
+                if (!value) {
+                    errorMessage = `${getFieldDisplayName(fieldName)} is required`;
+                } else if (value.length < 5) {
+                    errorMessage = `${getFieldDisplayName(fieldName)} must be at least 5 characters long`;
+                } else if (value.length > 200) {
+                    errorMessage = `${getFieldDisplayName(fieldName)} must be less than 200 characters`;
+                } else if (fieldName === 'email' && !validateEmail(value)) {
+                    errorMessage = 'Please enter a valid email address';
+                } else if (fieldName === 'phone' && !validatePhone(value)) {
+                    errorMessage = 'Please enter a valid phone number (at least 10 digits)';
+                }
+                
+                if (errorMessage && !errorMessages.includes(errorMessage)) {
+                    errorMessages.push(errorMessage);
+                }
+            }
+        });
+        
+        // Show toast notification if validation fails
+        if (!isValid) {
+            if (errorMessages.length === 1) {
+                showToast(`❌ ${errorMessages[0]}`, 'error');
+            } else if (errorMessages.length > 1) {
+                // Show first error in toast, then show a detailed message
+                showToast(`❌ ${errorMessages[0]}`, 'error');
+                // Show additional errors after a short delay
+                setTimeout(() => {
+                    if (errorMessages.length > 1) {
+                        showToast(`❌ And ${errorMessages.length - 1} more validation error(s)`, 'error');
+                    }
+                }, 2000);
+            } else {
+                showToast('❌ Please fill in all required fields correctly', 'error');
+            }
+        }
+        
+        return isValid;
+    }
+    
+    function validateField(field) {
+        const value = field.value.trim();
+        const fieldName = field.name;
+        const fieldType = field.type;
+        let isValid = true;
+        let errorMessage = '';
+        
+        // Check if field is empty
+        if (!value) {
+            errorMessage = `${getFieldDisplayName(fieldName)} is required`;
+            isValid = false;
+        }
+        // For dropdown/select fields, only check if value is selected (no length validation)
+        else if (fieldType === 'select-one') {
+            // Dropdown validation - just check if a valid option is selected
+            isValid = true;
+        }
+        // For text inputs, check minimum length
+        else if (value.length < 5) {
+            errorMessage = `${getFieldDisplayName(fieldName)} must be at least 5 characters long`;
+            isValid = false;
+        }
+        // For text inputs, check maximum length
+        else if (value.length > 200) {
+            errorMessage = `${getFieldDisplayName(fieldName)} must be less than 200 characters`;
+            isValid = false;
+        }
+        // Email specific validation
+        else if (fieldName === 'email' && !validateEmail(value)) {
+            errorMessage = 'Please enter a valid email address';
+            isValid = false;
+        }
+        // Phone specific validation
+        else if (fieldName === 'phone' && !validatePhone(value)) {
+            errorMessage = 'Please enter a valid phone number (at least 10 digits)';
+            isValid = false;
+        }
+        
+        // Update field appearance
+        if (isValid) {
+            field.classList.remove('error');
+            field.classList.add('valid');
+            clearFieldError(field);
+        } else {
+            field.classList.remove('valid');
+            field.classList.add('error');
+            showFieldError(field, errorMessage);
+        }
+        
+        return isValid;
+    }
+    
+    function getFieldDisplayName(fieldName) {
+        const names = {
+            'email': 'Email',
+            'phone': 'Phone',
+            'address': 'Address',
+            'preferred_diet': 'Preferred Diet',
+            'dietary_restrictions': 'Dietary Restrictions'
+        };
+        return names[fieldName] || fieldName;
+    }
+    
+    function validateEmail(email) {
+        const pattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        return pattern.test(email);
+    }
+    
+    function validatePhone(phone) {
+        const digits = phone.replace(/\D/g, '');
+        return digits.length >= 10;
+    }
+    
+    function showFieldError(field, message) {
+        clearFieldError(field);
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'field-error';
+        errorDiv.textContent = message;
+        errorDiv.style.color = '#dc3545';
+        errorDiv.style.fontSize = '0.875rem';
+        errorDiv.style.marginTop = '0.25rem';
+        field.parentNode.appendChild(errorDiv);
+    }
+    
+    function clearFieldError(field) {
+        const existingError = field.parentNode.querySelector('.field-error');
+        if (existingError) {
+            existingError.remove();
+        }
+    }
+});
+</script>
+{% endblock %}
+
+
