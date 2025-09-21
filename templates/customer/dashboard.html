@@ -70,10 +70,10 @@
         <div class="grid grid-3">
             {% for item in recommendations %}
             <div class="card menu-item-card">
-                <img src="{{ item.image_url or 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=400' }}" 
+                <img src="{{ item.image_url or 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkZvb2QgSW1hZ2U8L3RleHQ+PC9zdmc+' }}" 
                      alt="{{ item.name }}" class="menu-item-image" 
                      style="width: 100%; height: 150px; object-fit: cover;"
-                     onerror="this.src='https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=400'">
+                     onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkZvb2QgSW1hZ2U8L3RleHQ+PC9zdmc+'">
                 <div class="card-body">
                     <h4>{{ item.name }}</h4>
                     <p class="text-secondary">{{ item.restaurant.name }}</p>
@@ -100,9 +100,9 @@
         <div class="grid grid-3">
             {% for restaurant in favorites %}
             <div class="card restaurant-card" onclick="window.location.href='{{ url_for('restaurant_menu', restaurant_id=restaurant.id) }}';">
-                <img src="{{ restaurant.image_url or 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400' }}" 
+                <img src="{{ restaurant.image_url or 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPlJlc3RhdXJhbnQ8L3RleHQ+PC9zdmc+' }}" 
                      alt="{{ restaurant.name }}" class="restaurant-image"
-                     onerror="this.src='https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400'">
+                     onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPlJlc3RhdXJhbnQ8L3RleHQ+PC9zdmc+'">
                 <div class="restaurant-info">
                     <h3 class="restaurant-name">{{ restaurant.name }}</h3>
                     <p class="restaurant-cuisine">{{ restaurant.cuisine_type }}</p>
@@ -153,9 +153,9 @@
         <div class="grid grid-3">
             {% for restaurant in restaurants[:6] %}
             <div class="card restaurant-card" onclick="window.location.href='{{ url_for('restaurant_menu', restaurant_id=restaurant.id) }}';">
-                <img src="{{ restaurant.image_url or 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400' }}" 
+                <img src="{{ restaurant.image_url or 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPlJlc3RhdXJhbnQ8L3RleHQ+PC9zdmc+' }}" 
                      alt="{{ restaurant.name }}" class="restaurant-image"
-                     onerror="this.src='https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400'">
+                     onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPlJlc3RhdXJhbnQ8L3RleHQ+PC9zdmc+'">
                 <div class="restaurant-info">
                     <h3 class="restaurant-name">{{ restaurant.name }}</h3>
                     <p class="restaurant-cuisine">{{ restaurant.cuisine_type }}</p>
