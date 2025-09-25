@@ -81,8 +81,8 @@
                     <p class="restaurant-cuisine">{{ restaurant.cuisine_type }}</p>
                     <p class="restaurant-description">{{ restaurant.description[:100] }}{% if restaurant.description|length > 100 %}...{% endif %}</p>
                     
-                    <div class="restaurant-meta">
-                        <div class="restaurant-meta-row">
+                    <div class="restaurant-meta-rows">
+                        <div class="meta-row">
                             <div class="rating">
                                 <i class="fas fa-star star"></i>
                                 <span>{{ restaurant.get_average_rating() }} ({{ restaurant.reviews|length }})</span>
@@ -92,7 +92,7 @@
                                 <span>{{ restaurant.delivery_time }} min</span>
                             </div>
                         </div>
-                        <div class="restaurant-meta-row">
+                        <div class="meta-row">
                             <div class="delivery-fee">
                                 <i class="fas fa-truck"></i>
                                 <span>{{ (restaurant.delivery_fee * 83)|clean_inr }}</span>
@@ -168,7 +168,8 @@
         line-height: 1.4;
     }
     
-    .restaurant-meta {
+    /* Use page-scoped class names to avoid global style collisions */
+    .restaurant-meta-rows {
         display: flex;
         flex-direction: column;
         gap: 0.35rem;
@@ -177,14 +178,14 @@
         color: var(--text-secondary);
     }
     
-    .restaurant-meta-row {
+    .meta-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 1rem;
     }
     
-    .restaurant-meta-row > div {
+    .meta-row > div {
         display: inline-flex;
         align-items: center;
         gap: 0.35rem;
@@ -249,8 +250,8 @@
     }
     
     @media (max-width: 768px) {
-        .restaurant-meta { gap: 0.5rem; }
-        .restaurant-meta-row { gap: 0.75rem; }
+        .restaurant-meta-rows { gap: 0.5rem; }
+        .meta-row { gap: 0.75rem; }
         
         .restaurant-footer {
             flex-direction: column;

@@ -225,8 +225,8 @@ def register_customer_routes(app):
 
             if cart_item:
                 new_quantity = cart_item.quantity + quantity
-                if new_quantity > 100:
-                    return jsonify({'success': False, 'message': 'Maximum quantity limit reached (100 items)'})
+                if new_quantity > 10:
+                    return jsonify({'success': False, 'message': 'Maximum quantity limit reached (10 items)'})
                 cart_item.quantity = new_quantity
                 cart_item.special_instructions = special_instructions
             else:

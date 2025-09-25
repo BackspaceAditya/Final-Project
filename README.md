@@ -189,3 +189,30 @@ This project is created for educational purposes. Feel free to use and modify as
 ## 📞 Support
 
 For questions or issues, please check the code comments or create an issue in the repository.
+
+## 🧱 Database Schema (Overview)
+
+- `user` (id, username, email, password_hash, role, phone, address, dietary_restrictions, latitude, longitude, preferred_diet, preferred_cuisines, created_at)
+- `restaurant` (id, owner_id -> user.id, name, description, cuisine_type, address, phone, image_url, rating, delivery_time, delivery_fee, minimum_order, latitude, longitude, is_active, created_at)
+- `menu_item` (id, restaurant_id -> restaurant.id, name, description, price, category, subcategory, food_type, image_url, is_available, is_special, is_vegetarian, is_vegan, is_gluten_free, is_non_veg, is_todays_special, is_deal_of_day, deals_of_day, created_at, order_count)
+- `order` (id, customer_id -> user.id, restaurant_id -> restaurant.id, status, total_amount, delivery_fee, tax_amount, notes, created_at, updated_at)
+- `order_item` (id, order_id -> order.id, menu_item_id -> menu_item.id, quantity, price, special_instructions)
+- `review` (id, customer_id -> user.id, restaurant_id -> restaurant.id, order_id -> order.id, rating, comment, created_at)
+- `favorite` (id, customer_id -> user.id, restaurant_id -> restaurant.id, created_at)
+- `ticket` (id, customer_id -> user.id, restaurant_id -> restaurant.id, order_id -> order.id, subject, message, status, ticket_type, created_at, updated_at)
+- `ticket_reply` (id, ticket_id -> ticket.id, user_id -> user.id, message, created_at)
+
+## 🧪 Testing
+
+Run unit tests:
+
+```bash
+pytest -q
+```
+
+Target at least 10 tests across auth, roles, orders, models (e.g., `MenuItem.discounted_price`, `MenuItem.is_mostly_ordered`, `Review.can_review`), and key routes (restaurant list, order history, ticket creation).
+
+## 📌 Additional Assumptions
+
+- Reviews are implemented at the restaurant level (not per-menu-item). If “cuisines” requires item-level reviews, they can be added similarly.
+- Payments, delivery logistics, and sign-up are out of scope per assignment.

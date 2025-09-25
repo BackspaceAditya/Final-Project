@@ -2,7 +2,7 @@ from flask import render_template, request, redirect, url_for, flash, jsonify
 from flask_login import login_required, current_user
 import logging
 
-from models import db, Restaurant, MenuItem, Order, Ticket, TicketReply
+from models import db, Restaurant, MenuItem, Order, Ticket, TicketReply, Review
 from utils import role_required, validate_phone, sanitize_input, validate_restaurant_name
 
 logger = logging.getLogger(__name__)
@@ -31,12 +31,22 @@ def register_owner_routes(app):
                 .all()
             )
 
+            # Recent reviews for restaurants owned by current user
+            recent_reviews = (
+                Review.query.join(Restaurant, Review.restaurant_id == Restaurant.id)
+                .filter(Restaurant.owner_id == current_user.id)
+                .order_by(Review.created_at.desc())
+                .limit(10)
+                .all()
+            )
+
             return render_template(
                 'restaurant/dashboard.html',
                 restaurants=restaurants,
                 total_orders=total_orders,
                 pending_orders=pending_orders,
                 recent_orders=recent_orders,
+                recent_reviews=recent_reviews,
             )
         except Exception as e:
             logger.error(f'Restaurant dashboard error: {str(e)}')

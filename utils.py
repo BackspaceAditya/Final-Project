@@ -61,8 +61,8 @@ def validate_quantity(quantity):
         qty = int(quantity)
         if qty < 1:
             return False, "Quantity must be at least 1"
-        if qty > 100:
-            return False, "Quantity cannot exceed 100"
+        if qty > 10:
+            return False, "Quantity cannot exceed 10"
         return True, ""
     except (ValueError, TypeError):
         return False, "Invalid quantity format"
