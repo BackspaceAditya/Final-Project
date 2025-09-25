@@ -60,7 +60,7 @@ A modern food delivery application built with Flask, featuring customer ordering
 The seed script creates the following demo accounts:
 
 ### Customer Accounts:
-- **Username:** `john_doe` | **Password:** `password123`
+- **Username:** `aditya_singh` | **Password:** `password123`
 - **Username:** `jane_smith` | **Password:** `password123`
 - **Username:** `mike_wilson` | **Password:** `password123`
 

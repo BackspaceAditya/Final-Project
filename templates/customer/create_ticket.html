@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Create Ticket - JustEat{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 600px; margin: 2rem auto; padding: 2rem;">
+    <div class="card">
+        <div class="card-header text-center">
+            <h2>Create Support Ticket</h2>
+            <p class="text-secondary">Raise a complaint, suggestion, or inquiry about your order</p>
+        </div>
+        <div class="card-body">
+            <!-- Order Information -->
+            <div class="alert alert-info">
+                <h5>Order Details</h5>
+                <p><strong>Order ID:</strong> #{{ order.id }}</p>
+                <p><strong>Restaurant:</strong> {{ order.restaurant.name }}</p>
+                <p><strong>Order Date:</strong> {{ order.created_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                <p><strong>Total Amount:</strong> ₹{{ "%.2f"|format(order.total_amount) }}</p>
+            </div>
+
+            <form method="POST" id="ticketForm">
+                <div class="form-group">
+                    <label for="ticket_type" class="form-label">Ticket Type</label>
+                    <select id="ticket_type" name="ticket_type" class="form-control" required>
+                        <option value="complaint">Complaint</option>
+                        <option value="suggestion">Suggestion</option>
+                        <option value="inquiry">General Inquiry</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="priority" class="form-label">Priority</label>
+                    <select id="priority" name="priority" class="form-control" required>
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                        <option value="urgent">Urgent</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="subject" class="form-label">Subject</label>
+                    <input type="text" id="subject" name="subject" class="form-control" 
+                           placeholder="Brief description of your issue" required>
+                    <small class="form-text text-muted">Minimum 5 characters</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="message" class="form-label">Message</label>
+                    <textarea id="message" name="message" class="form-control" rows="6" 
+                              placeholder="Please provide detailed information about your issue, complaint, or suggestion..." required></textarea>
+                    <small class="form-text text-muted">Minimum 10 characters</small>
+                </div>
+
+                <div class="form-group">
+                    <div class="alert alert-warning">
+                        <small>
+                            <strong>Note:</strong> Please be respectful and provide constructive feedback. 
+                            The restaurant owner will respond to your ticket as soon as possible.
+                        </small>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary btn-large" style="width: 100%;">
+                        Create Ticket
+                    </button>
+                </div>
+            </form>
+
+            <div class="text-center mt-3">
+                <a href="{{ url_for('order_details', order_id=order.id) }}" class="text-primary">Back to Order Details</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('ticketForm').addEventListener('submit', function(e) {
+        const subject = document.getElementById('subject').value.trim();
+        const message = document.getElementById('message').value.trim();
+        
+        if (subject.length < 5) {
+            e.preventDefault();
+            alert('Subject must be at least 5 characters long!');
+            return false;
+        }
+        
+        if (message.length < 10) {
+            e.preventDefault();
+            alert('Message must be at least 10 characters long!');
+            return false;
+        }
+        
+        if (!validateForm('ticketForm')) {
+            e.preventDefault();
+        }
+    });
+</script>
+{% endblock %}

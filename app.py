@@ -8,7 +8,7 @@ login_manager = LoginManager()
 
 def create_app():
     app = Flask(__name__)
-    app.config['SECRET_KEY'] = 'your-secret-key-here'
+    app.config['SECRET_KEY'] = '00110011'
     app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///justeat.db'
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
@@ -33,10 +33,27 @@ def create_app():
         from models import User
         return User.query.get(int(user_id))
 
-    # Import routes
-    from routes import register_routes, register_restaurant_routes
-    register_routes(app)              # customer + auth routes
-    register_restaurant_routes(app)   # restaurant owner routes
+    # Currency formatting filter for clean INR amounts
+    @app.template_filter('clean_inr')
+    def clean_inr(value):
+        """Format a numeric amount to clean INR like 500, 1,000, 2,000 (rounded to nearest 50)."""
+        try:
+            amount = float(value)
+        except Exception:
+            return "₹0"
+        # Round to nearest 50 for neat display, then no decimals and add thousands separator
+        rounded = int(round(amount / 50.0) * 50)
+        return f"₹{rounded:,}"
+
+    # Import modular routes
+    from routes import (
+        register_auth_routes,
+        register_customer_routes,
+        register_owner_routes,
+    )
+    register_auth_routes(app)
+    register_customer_routes(app)
+    register_owner_routes(app)
 
     return app
 

@@ -21,6 +21,7 @@
                         <li><a href="{{ url_for('customer_dashboard') }}">Home</a></li>
                         <li><a href="{{ url_for('browse_restaurants') }}">Restaurants</a></li>
                         <li><a href="{{ url_for('order_history') }}">Orders</a></li>
+                        <li><a href="{{ url_for('customer_tickets') }}">Support</a></li>
                         <li>
                             <a href="{{ url_for('view_cart') }}" class="cart-icon">
                                 <i class="fas fa-shopping-cart"></i>
@@ -31,6 +32,7 @@
                         <li><a href="{{ url_for('restaurant_dashboard') }}">Dashboard</a></li>
                         <li><a href="#" onclick="showManageMenuModal()">Menu</a></li>
                         <li><a href="#" onclick="showOrdersModal()">Orders</a></li>
+                        <li><a href="{{ url_for('restaurant_tickets') }}">Support Tickets</a></li>
                     {% endif %}
                     
                     <li class="user-menu">

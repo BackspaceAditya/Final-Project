@@ -5,7 +5,7 @@ Creates demo users, restaurants, and menu items for testing
 """
 
 from app import create_app
-from models import db, User, Restaurant, MenuItem
+from models import db, User, Restaurant, MenuItem, Order, OrderItem, Review
 from werkzeug.security import generate_password_hash
 import logging
 
@@ -37,7 +37,7 @@ def seed_database():
         # Create customer users
         customers = [
             {
-                'username': 'john_doe',
+                'username': 'aditya_singh',
                 'email': 'john@example.com',
                 'password': 'password123',
                 'role': 'customer',
@@ -213,37 +213,37 @@ def seed_database():
         # Create menu items
         menu_items_data = [
             # Pizza Palace menu
-            {'name': 'Margherita Pizza', 'description': 'Classic tomato sauce, fresh mozzarella, and basil', 'price': 14.99, 'category': 'Food', 'food_type': 'Main Course', 'restaurant': 'Pizza Palace', 'is_vegetarian': True, 'is_available': True},
-            {'name': 'Pepperoni Pizza', 'description': 'Tomato sauce, mozzarella, and premium pepperoni', 'price': 16.99, 'category': 'Food', 'food_type': 'Main Course', 'restaurant': 'Pizza Palace', 'is_available': True},
-            {'name': 'Caesar Salad', 'description': 'Romaine lettuce, parmesan cheese, croutons, caesar dressing', 'price': 9.99, 'category': 'Food', 'food_type': 'Appetizer', 'restaurant': 'Pizza Palace', 'is_vegetarian': True, 'is_available': True},
-            {'name': 'Garlic Bread', 'description': 'Fresh baked bread with garlic butter and herbs', 'price': 5.99, 'category': 'Food', 'food_type': 'Appetizer', 'restaurant': 'Pizza Palace', 'is_vegetarian': True, 'is_available': True},
-            {'name': 'Tiramisu', 'description': 'Classic Italian dessert with coffee and mascarpone', 'price': 7.99, 'category': 'Food', 'food_type': 'Dessert', 'restaurant': 'Pizza Palace', 'is_vegetarian': True, 'is_available': True},
+            {'name': 'Margherita Pizza', 'description': 'Classic tomato sauce, fresh mozzarella, and basil', 'price': 14.99, 'category': 'Food', 'food_type': 'Main Course', 'restaurant': 'Pizza Palace', 'is_vegetarian': True, 'is_available': True, 'image_url': 'https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=400', 'deals_of_day': True},
+            {'name': 'Pepperoni Pizza', 'description': 'Tomato sauce, mozzarella, and premium pepperoni', 'price': 16.99, 'category': 'Food', 'food_type': 'Main Course', 'restaurant': 'Pizza Palace', 'is_available': True, 'image_url': 'https://images.unsplash.com/photo-1628840042765-356cda07504e?w=400'},
+            {'name': 'Caesar Salad', 'description': 'Romaine lettuce, parmesan cheese, croutons, caesar dressing', 'price': 9.99, 'category': 'Food', 'food_type': 'Appetizer', 'restaurant': 'Pizza Palace', 'is_vegetarian': True, 'is_available': True, 'image_url': 'https://images.unsplash.com/photo-1546793665-c74683f339c1?w=400', 'deals_of_day': True},
+            {'name': 'Garlic Bread', 'description': 'Fresh baked bread with garlic butter and herbs', 'price': 5.99, 'category': 'Food', 'food_type': 'Appetizer', 'restaurant': 'Pizza Palace', 'is_vegetarian': True, 'is_available': True, 'image_url': 'https://images.unsplash.com/photo-1572441713132-51c75654db73?w=400'},
+            {'name': 'Tiramisu', 'description': 'Classic Italian dessert with coffee and mascarpone', 'price': 7.99, 'category': 'Food', 'food_type': 'Dessert', 'restaurant': 'Pizza Palace', 'is_vegetarian': True, 'is_available': True, 'image_url': 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=400'},
             
             # Burger Barn menu
-            {'name': 'Classic Burger', 'description': 'Beef patty, lettuce, tomato, onion, pickles, special sauce', 'price': 12.99, 'category': 'Food', 'food_type': 'Main Course', 'restaurant': 'Burger Barn', 'is_available': True},
-            {'name': 'Bacon Cheeseburger', 'description': 'Beef patty, bacon, cheddar cheese, lettuce, tomato', 'price': 15.99, 'category': 'Food', 'food_type': 'Main Course', 'restaurant': 'Burger Barn', 'is_available': True},
-            {'name': 'Veggie Burger', 'description': 'Plant-based patty, lettuce, tomato, avocado, vegan mayo', 'price': 13.99, 'category': 'Food', 'food_type': 'Main Course', 'restaurant': 'Burger Barn', 'is_vegetarian': True, 'is_vegan': True, 'is_available': True},
-            {'name': 'French Fries', 'description': 'Crispy golden fries with sea salt', 'price': 4.99, 'category': 'Food', 'food_type': 'Side', 'restaurant': 'Burger Barn', 'is_vegetarian': True, 'is_available': True},
-            {'name': 'Onion Rings', 'description': 'Beer-battered onion rings with ranch dipping sauce', 'price': 6.99, 'category': 'Food', 'food_type': 'Side', 'restaurant': 'Burger Barn', 'is_vegetarian': True, 'is_available': True},
-            {'name': 'Chocolate Milkshake', 'description': 'Rich chocolate milkshake with whipped cream', 'price': 5.99, 'category': 'Beverage', 'subcategory': 'Non-Alcoholic', 'restaurant': 'Burger Barn', 'is_vegetarian': True, 'is_available': True},
+            {'name': 'Classic Burger', 'description': 'Beef patty, lettuce, tomato, onion, pickles, special sauce', 'price': 12.99, 'category': 'Food', 'food_type': 'Main Course', 'restaurant': 'Burger Barn', 'is_available': True, 'image_url': 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400', 'deals_of_day': True},
+            {'name': 'Bacon Cheeseburger', 'description': 'Beef patty, bacon, cheddar cheese, lettuce, tomato', 'price': 15.99, 'category': 'Food', 'food_type': 'Main Course', 'restaurant': 'Burger Barn', 'is_available': True, 'image_url': 'https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=400'},
+            {'name': 'Veggie Burger', 'description': 'Plant-based patty, lettuce, tomato, avocado, vegan mayo', 'price': 13.99, 'category': 'Food', 'food_type': 'Main Course', 'restaurant': 'Burger Barn', 'is_vegetarian': True, 'is_vegan': True, 'is_available': True, 'image_url': 'https://images.unsplash.com/photo-1525059696034-4967a729002e?w=400'},
+            {'name': 'French Fries', 'description': 'Crispy golden fries with sea salt', 'price': 4.99, 'category': 'Food', 'food_type': 'Side', 'restaurant': 'Burger Barn', 'is_vegetarian': True, 'is_available': True, 'image_url': 'https://images.unsplash.com/photo-1576107232684-1279f390859f?w=400', 'deals_of_day': True},
+            {'name': 'Onion Rings', 'description': 'Beer-battered onion rings with ranch dipping sauce', 'price': 6.99, 'category': 'Food', 'food_type': 'Side', 'restaurant': 'Burger Barn', 'is_vegetarian': True, 'is_available': True, 'image_url': 'https://images.unsplash.com/photo-1572441713132-51c75654db73?w=400'},
+            {'name': 'Chocolate Milkshake', 'description': 'Rich chocolate milkshake with whipped cream', 'price': 5.99, 'category': 'Beverage', 'subcategory': 'Non-Alcoholic', 'restaurant': 'Burger Barn', 'is_vegetarian': True, 'is_available': True, 'image_url': 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=400'},
             
             # Sushi Spot menu
-            {'name': 'California Roll', 'description': 'Crab, avocado, cucumber, sesame seeds', 'price': 8.99, 'category': 'Food', 'food_type': 'Main Course', 'restaurant': 'Sushi Spot', 'is_available': True},
-            {'name': 'Salmon Nigiri', 'description': 'Fresh salmon over seasoned sushi rice', 'price': 6.99, 'category': 'Food', 'food_type': 'Main Course', 'restaurant': 'Sushi Spot', 'is_available': True},
-            {'name': 'Dragon Roll', 'description': 'Eel, cucumber, avocado, eel sauce', 'price': 12.99, 'category': 'Food', 'food_type': 'Main Course', 'restaurant': 'Sushi Spot', 'is_available': True},
-            {'name': 'Vegetable Tempura', 'description': 'Assorted vegetables in light tempura batter', 'price': 9.99, 'category': 'Food', 'food_type': 'Appetizer', 'restaurant': 'Sushi Spot', 'is_vegetarian': True, 'is_available': True},
-            {'name': 'Miso Soup', 'description': 'Traditional soybean paste soup with tofu and seaweed', 'price': 3.99, 'category': 'Food', 'food_type': 'Appetizer', 'restaurant': 'Sushi Spot', 'is_vegetarian': True, 'is_available': True},
-            {'name': 'Green Tea', 'description': 'Traditional Japanese green tea', 'price': 2.99, 'category': 'Beverage', 'subcategory': 'Non-Alcoholic', 'restaurant': 'Sushi Spot', 'is_vegetarian': True, 'is_available': True},
-            {'name': 'Sake', 'description': 'Premium Japanese rice wine', 'price': 8.99, 'category': 'Beverage', 'subcategory': 'Alcoholic', 'restaurant': 'Sushi Spot', 'is_available': True},
+            {'name': 'California Roll', 'description': 'Crab, avocado, cucumber, sesame seeds', 'price': 8.99, 'category': 'Food', 'food_type': 'Main Course', 'restaurant': 'Sushi Spot', 'is_available': True, 'image_url': 'https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=400', 'deals_of_day': True},
+            {'name': 'Salmon Nigiri', 'description': 'Fresh salmon over seasoned sushi rice', 'price': 6.99, 'category': 'Food', 'food_type': 'Main Course', 'restaurant': 'Sushi Spot', 'is_available': True, 'image_url': 'https://images.unsplash.com/photo-1553621042-f6e147245754?w=400'},
+            {'name': 'Dragon Roll', 'description': 'Eel, cucumber, avocado, eel sauce', 'price': 12.99, 'category': 'Food', 'food_type': 'Main Course', 'restaurant': 'Sushi Spot', 'is_available': True, 'image_url': 'https://images.unsplash.com/photo-1553621042-f6e147245754?w=400'},
+            {'name': 'Vegetable Tempura', 'description': 'Assorted vegetables in light tempura batter', 'price': 9.99, 'category': 'Food', 'food_type': 'Appetizer', 'restaurant': 'Sushi Spot', 'is_vegetarian': True, 'is_available': True, 'image_url': 'https://images.unsplash.com/photo-1572441713132-51c75654db73?w=400', 'deals_of_day': True},
+            {'name': 'Miso Soup', 'description': 'Traditional soybean paste soup with tofu and seaweed', 'price': 3.99, 'category': 'Food', 'food_type': 'Appetizer', 'restaurant': 'Sushi Spot', 'is_vegetarian': True, 'is_available': True, 'image_url': 'https://images.unsplash.com/photo-1572441713132-51c75654db73?w=400'},
+            {'name': 'Green Tea', 'description': 'Traditional Japanese green tea', 'price': 2.99, 'category': 'Beverage', 'subcategory': 'Non-Alcoholic', 'restaurant': 'Sushi Spot', 'is_vegetarian': True, 'is_available': True, 'image_url': 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=400'},
+            {'name': 'Sake', 'description': 'Premium Japanese rice wine', 'price': 8.99, 'category': 'Beverage', 'subcategory': 'Alcoholic', 'restaurant': 'Sushi Spot', 'is_available': True, 'image_url': 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=400'},
             
             # Taco Truck menu
-            {'name': 'Carnitas Tacos', 'description': 'Slow-cooked pork with onions, cilantro, lime', 'price': 3.99, 'category': 'Food', 'food_type': 'Main Course', 'restaurant': 'Taco Truck', 'is_available': True},
-            {'name': 'Chicken Tacos', 'description': 'Grilled chicken with lettuce, tomato, cheese', 'price': 3.99, 'category': 'Food', 'food_type': 'Main Course', 'restaurant': 'Taco Truck', 'is_available': True},
-            {'name': 'Veggie Tacos', 'description': 'Black beans, rice, lettuce, tomato, avocado', 'price': 3.49, 'category': 'Food', 'food_type': 'Main Course', 'restaurant': 'Taco Truck', 'is_vegetarian': True, 'is_vegan': True, 'is_available': True},
-            {'name': 'Beef Burrito', 'description': 'Seasoned ground beef, rice, beans, cheese, sour cream', 'price': 8.99, 'category': 'Food', 'food_type': 'Main Course', 'restaurant': 'Taco Truck', 'is_available': True},
-            {'name': 'Churros', 'description': 'Cinnamon sugar churros with chocolate dipping sauce', 'price': 4.99, 'category': 'Food', 'food_type': 'Dessert', 'restaurant': 'Taco Truck', 'is_vegetarian': True, 'is_available': True},
-            {'name': 'Horchata', 'description': 'Traditional Mexican rice drink with cinnamon', 'price': 3.99, 'category': 'Beverage', 'subcategory': 'Non-Alcoholic', 'restaurant': 'Taco Truck', 'is_vegetarian': True, 'is_available': True},
-            {'name': 'Mexican Coke', 'description': 'Imported Coca-Cola made with cane sugar', 'price': 2.99, 'category': 'Beverage', 'subcategory': 'Non-Alcoholic', 'restaurant': 'Taco Truck', 'is_vegetarian': True, 'is_available': True}
+            {'name': 'Carnitas Tacos', 'description': 'Slow-cooked pork with onions, cilantro, lime', 'price': 3.99, 'category': 'Food', 'food_type': 'Main Course', 'restaurant': 'Taco Truck', 'is_available': True, 'image_url': 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=400', 'deals_of_day': True},
+            {'name': 'Chicken Tacos', 'description': 'Grilled chicken with lettuce, tomato, cheese', 'price': 3.99, 'category': 'Food', 'food_type': 'Main Course', 'restaurant': 'Taco Truck', 'is_available': True, 'image_url': 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=400'},
+            {'name': 'Veggie Tacos', 'description': 'Black beans, rice, lettuce, tomato, avocado', 'price': 3.49, 'category': 'Food', 'food_type': 'Main Course', 'restaurant': 'Taco Truck', 'is_vegetarian': True, 'is_vegan': True, 'is_available': True, 'image_url': 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=400'},
+            {'name': 'Beef Burrito', 'description': 'Seasoned ground beef, rice, beans, cheese, sour cream', 'price': 8.99, 'category': 'Food', 'food_type': 'Main Course', 'restaurant': 'Taco Truck', 'is_available': True, 'image_url': 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=400'},
+            {'name': 'Churros', 'description': 'Cinnamon sugar churros with chocolate dipping sauce', 'price': 4.99, 'category': 'Food', 'food_type': 'Dessert', 'restaurant': 'Taco Truck', 'is_vegetarian': True, 'is_available': True, 'image_url': 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=400', 'deals_of_day': True},
+            {'name': 'Horchata', 'description': 'Traditional Mexican rice drink with cinnamon', 'price': 3.99, 'category': 'Beverage', 'subcategory': 'Non-Alcoholic', 'restaurant': 'Taco Truck', 'is_vegetarian': True, 'is_available': True, 'image_url': 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=400'},
+            {'name': 'Mexican Coke', 'description': 'Imported Coca-Cola made with cane sugar', 'price': 2.99, 'category': 'Beverage', 'subcategory': 'Non-Alcoholic', 'restaurant': 'Taco Truck', 'is_vegetarian': True, 'is_available': True, 'image_url': 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=400'}
         ]
         
         for item_data in menu_items_data:
@@ -261,13 +261,115 @@ def seed_database():
                 is_gluten_free=item_data.get('is_gluten_free', False),
                 is_non_veg=item_data.get('is_non_veg', False),
                 is_available=item_data.get('is_available', True),
+                image_url=item_data.get('image_url'),
+                deals_of_day=item_data.get('deals_of_day', False),
                 is_special=item_data.get('is_special', False)
             )
             db.session.add(menu_item)
             logger.info(f"Created menu item: {menu_item.name} for {restaurant.name}")
         
         db.session.commit()
-        logger.info("\n✅ Seed data created successfully!")
+
+        # Map helpers
+        users_by_username = {u.username: u for u in user_objects}
+        restaurants_by_name = {r.name: r for r in restaurant_objects}
+        items_by_restaurant = {}
+        for item in MenuItem.query.all():
+            items_by_restaurant.setdefault(item.restaurant.name, []).append(item)
+
+        logger.info("Creating sample orders and reviews...")
+
+        def create_order(customer_username: str, restaurant_name: str, items: list[tuple[str, int, float]], status: str = 'delivered', created_at=None):
+            customer = users_by_username[customer_username]
+            restaurant = restaurants_by_name[restaurant_name]
+            order = Order(
+                customer_id=customer.id,
+                restaurant_id=restaurant.id,
+                status=status,
+                total_amount=0.0,
+                delivery_fee=restaurant.delivery_fee,
+                tax_amount=0.0,
+                notes=None,
+                created_at=created_at
+            )
+            db.session.add(order)
+            db.session.flush()
+
+            subtotal = 0.0
+            for item_name, qty, price_override in items:
+                menu_item = next(i for i in items_by_restaurant[restaurant_name] if i.name == item_name)
+                price = price_override if price_override is not None else menu_item.price
+                db.session.add(OrderItem(
+                    order_id=order.id,
+                    menu_item_id=menu_item.id,
+                    quantity=qty,
+                    price=price
+                ))
+                subtotal += price * qty
+                # Bump historical counter used elsewhere
+                menu_item.order_count = (menu_item.order_count or 0) + qty
+
+            order.total_amount = subtotal + restaurant.delivery_fee
+            return order
+
+        from datetime import datetime, timedelta
+        now = datetime.utcnow()
+        today = now
+
+        # Create delivered orders to generate ratings and mostly-ordered flags
+        # 1) Pizza Palace - make Margherita Pizza cross 10 qty today
+        create_order('aditya_singh', 'Pizza Palace', [('Margherita Pizza', 6, None), ('Garlic Bread', 2, None)], 'delivered', created_at=today)
+        create_order('jane_smith', 'Pizza Palace', [('Margherita Pizza', 7, None)], 'delivered', created_at=today)
+        create_order('mike_wilson', 'Pizza Palace', [('Pepperoni Pizza', 2, None), ('Tiramisu', 1, None)], 'delivered', created_at=today)
+
+        # 2) Burger Barn - Classic Burger mostly ordered
+        create_order('aditya_singh', 'Burger Barn', [('Classic Burger', 5, None), ('French Fries', 2, None)], 'delivered', created_at=today)
+        create_order('jane_smith', 'Burger Barn', [('Classic Burger', 6, None)], 'delivered', created_at=today)
+        create_order('mike_wilson', 'Burger Barn', [('Veggie Burger', 1, None), ('Onion Rings', 1, None)], 'delivered', created_at=today)
+
+        # 3) Sushi Spot - California Roll mostly ordered
+        create_order('aditya_singh', 'Sushi Spot', [('California Roll', 4, None), ('Miso Soup', 2, None)], 'delivered', created_at=today)
+        create_order('jane_smith', 'Sushi Spot', [('California Roll', 8, None)], 'delivered', created_at=today)
+        create_order('mike_wilson', 'Sushi Spot', [('Salmon Nigiri', 3, None)], 'delivered', created_at=today)
+
+        # 4) Taco Truck - Chicken Tacos mostly ordered
+        create_order('aditya_singh', 'Taco Truck', [('Chicken Tacos', 7, None), ('Churros', 2, None)], 'delivered', created_at=today)
+        create_order('jane_smith', 'Taco Truck', [('Chicken Tacos', 5, None)], 'delivered', created_at=today)
+        create_order('mike_wilson', 'Taco Truck', [('Veggie Tacos', 2, None)], 'delivered', created_at=today)
+
+        db.session.commit()
+
+        # Seed reviews for delivered orders to set ratings
+        logger.info("Creating reviews...")
+        delivered_orders = Order.query.filter_by(status='delivered').all()
+        review_templates = {
+            'Pizza Palace': [(5, 'Amazing pizza!'), (4, 'Great taste, fast delivery')],
+            'Burger Barn': [(4, 'Good burgers, crispy fries'), (5, 'Loved the classic burger')],
+            'Sushi Spot': [(5, 'Fresh and tasty'), (4, 'Great rolls and soup')],
+            'Taco Truck': [(4, 'Authentic flavors'), (5, 'Chicken tacos were fantastic')],
+        }
+
+        for rest_name, pairs in review_templates.items():
+            restaurant = restaurants_by_name[rest_name]
+            # pick two recent orders per restaurant for reviews
+            orders_for_rest = [o for o in delivered_orders if o.restaurant_id == restaurant.id][:2]
+            for (rating, comment), order in zip(pairs, orders_for_rest):
+                db.session.add(Review(
+                    customer_id=order.customer_id,
+                    restaurant_id=restaurant.id,
+                    order_id=order.id,
+                    rating=rating,
+                    comment=comment
+                ))
+
+        # Update restaurant ratings from reviews
+        db.session.flush()
+        for r in Restaurant.query.all():
+            r.rating = r.get_average_rating()
+
+        db.session.commit()
+
+        logger.info("\n✅ Seed data created successfully with orders and reviews!")
         print_seed_info()
 
 def print_seed_info():
@@ -277,7 +379,7 @@ def print_seed_info():
     print("="*60)
     print("\n📱 DEMO ACCOUNTS:")
     print("\n👥 Customer Accounts:")
-    print("  • Username: john_doe     | Password: password123")
+    print("  • Username: aditya_singh | Password: password123")
     print("  • Username: jane_smith   | Password: password123") 
     print("  • Username: mike_wilson  | Password: password123")
     
