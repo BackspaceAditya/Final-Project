@@ -86,7 +86,7 @@
                             </div>
                             
                             <p class="item-description">{{ item.description }}</p>
-                            <p class="item-price">₹{{ "%.2f"|format(item.price * 83) }}</p>
+                            <p class="item-price">{{ (item.price * 83)|clean_inr }}</p>
                             
                             <div class="item-stats">
                                 <span class="order-count">
@@ -455,7 +455,7 @@
         const itemCard = document.querySelector(`[data-item-id="${itemId}"]`).closest('.menu-item-card');
         const name = itemCard.querySelector('h4').textContent;
         const description = itemCard.querySelector('.item-description').textContent;
-        const price = itemCard.querySelector('.item-price').textContent.replace('$', '');
+        const price = itemCard.querySelector('.item-price').textContent.replace('₹', '').replace(/,/g,'');
         
         // Fill form with current values
         document.getElementById('itemName').value = name;

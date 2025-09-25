@@ -21,7 +21,7 @@
                         <div class="restaurant-stats">
                             <div class="stat">
                                 <i class="fas fa-star star"></i>
-                                <span>{{ restaurant.get_average_rating() }}</span>
+                                <span>{{ restaurant.get_average_rating() }} ({{ restaurant.reviews|length }})</span>
                             </div>
                             <div class="stat">
                                 <i class="fas fa-clock"></i>
@@ -189,7 +189,7 @@
             
             <div class="modal-footer">
                 <div class="item-total">
-                    <span>Total: $<span id="modalItemTotal">0.00</span></span>
+                    <span>Total: ₹<span id="modalItemTotal">0</span></span>
                 </div>
                 <button class="btn btn-primary" onclick="addItemToCart()">Add to Cart</button>
             </div>
@@ -358,7 +358,7 @@
         const menuItem = document.querySelector(`[onclick="showItemModal(${itemId})"]`);
         const name = menuItem.querySelector('.menu-item-name').textContent.trim();
         const description = menuItem.querySelector('.menu-item-description').textContent;
-        const price = menuItem.querySelector('.menu-item-price').textContent.replace('$', '');
+        const price = menuItem.querySelector('.menu-item-price').textContent.replace('₹', '').replace(/,/g, '');
         const image = menuItem.querySelector('.menu-item-image');
         
         document.getElementById('modalItemName').textContent = name;

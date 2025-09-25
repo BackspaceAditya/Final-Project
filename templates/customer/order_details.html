@@ -161,6 +161,18 @@
             <button class="btn btn-outline review-btn" data-restaurant-id="{{ order.restaurant.id }}">
                 <i class="fas fa-star"></i> Leave Review
             </button>
+            
+            <!-- Check if ticket already exists for this order -->
+            {% set existing_ticket = order.tickets[0] if order.tickets else None %}
+            {% if existing_ticket %}
+                <a href="{{ url_for('view_ticket', ticket_id=existing_ticket.id) }}" class="btn btn-warning">
+                    <i class="fas fa-ticket-alt"></i> View Ticket
+                </a>
+            {% else %}
+                <a href="{{ url_for('create_ticket', order_id=order.id) }}" class="btn btn-warning">
+                    <i class="fas fa-ticket-alt"></i> Create Support Ticket
+                </a>
+            {% endif %}
             {% endif %}
             
             <button class="btn btn-primary reorder-btn" data-order-id="{{ order.id }}">

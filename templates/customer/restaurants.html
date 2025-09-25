@@ -45,10 +45,10 @@
                 </select>
                 
                 <div class="price-range-filter">
-                    <input type="number" id="min-price" class="chip" placeholder="Min $" 
+                    <input type="number" id="min-price" class="chip" placeholder="Min ₹" 
                            value="{{ current_min_price or '' }}" step="0.01" min="0">
                     <span>-</span>
-                    <input type="number" id="max-price" class="chip" placeholder="Max $" 
+                    <input type="number" id="max-price" class="chip" placeholder="Max ₹" 
                            value="{{ current_max_price or '' }}" step="0.01" min="0">
                 </div>
             </div>
@@ -84,7 +84,7 @@
                     <div class="restaurant-meta">
                         <div class="rating">
                             <i class="fas fa-star star"></i>
-                            <span>{{ restaurant.get_average_rating() }}</span>
+                            <span>{{ restaurant.get_average_rating() }} ({{ restaurant.reviews|length }})</span>
                         </div>
                         <div class="delivery-info">
                             <i class="fas fa-clock"></i>
@@ -92,7 +92,7 @@
                         </div>
                         <div class="delivery-fee">
                             <i class="fas fa-truck"></i>
-                            <span>₹{{ "%.2f"|format(restaurant.delivery_fee * 83) }}</span>
+                            <span>{{ (restaurant.delivery_fee * 83)|clean_inr }}</span>
                         </div>
                         {% if restaurant.distance and restaurant.distance < 999999 %}
                         <div class="distance">
@@ -103,7 +103,7 @@
                     </div>
                     
                     <div class="restaurant-footer">
-                        <span class="minimum-order">Min. order: ₹{{ "%.2f"|format(restaurant.minimum_order * 83) }}</span>
+                        <span class="minimum-order">Min. order: {{ (restaurant.minimum_order * 83)|clean_inr }}</span>
                         {% if restaurant.delivery_fee == 0 %}
                         <span class="badge badge-special">Free Delivery</span>
                         {% endif %}

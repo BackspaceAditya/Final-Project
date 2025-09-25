@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block title %}Ticket #{{ ticket.id }} - JustEat{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 900px; margin: 2rem auto; padding: 2rem;">
+    <div class="card">
+        <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2>Ticket #{{ ticket.id }}</h2>
+                <div>
+                    <span class="badge badge-{{ 'success' if ticket.status == 'resolved' else 'warning' if ticket.status == 'in_progress' else 'danger' if ticket.status == 'closed' else 'primary' }}">
+                        {{ ticket.status.title() }}
+                    </span>
+                    <span class="badge badge-{{ 'danger' if ticket.priority == 'urgent' else 'warning' if ticket.priority == 'high' else 'info' if ticket.priority == 'medium' else 'secondary' }}">
+                        {{ ticket.priority.title() }}
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <!-- Ticket Information -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <h5>Ticket Details</h5>
+                    <p><strong>Type:</strong> {{ ticket.ticket_type.title() }}</p>
+                    <p><strong>Customer:</strong> {{ ticket.customer.username }}</p>
+                    <p><strong>Email:</strong> {{ ticket.customer.email }}</p>
+                    <p><strong>Created:</strong> {{ ticket.created_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                </div>
+                <div class="col-md-6">
+                    <h5>Related Order</h5>
+                    <p><strong>Order ID:</strong> #{{ ticket.order.id }}</p>
+                    <p><strong>Order Date:</strong> {{ ticket.order.created_at.strftime('%B %d, %Y') }}</p>
+                    <p><strong>Total Amount:</strong> ₹{{ "%.2f"|format(ticket.order.total_amount) }}</p>
+                    <p><strong>Order Status:</strong> 
+                        <span class="badge badge-{{ 'success' if ticket.order.status == 'delivered' else 'warning' if ticket.order.status == 'preparing' else 'info' }}">
+                            {{ ticket.order.status.title() }}
+                        </span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Original Message -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Customer Message</h5>
+                </div>
+                <div class="card-body">
+                    <h6>{{ ticket.subject }}</h6>
+                    <p>{{ ticket.message }}</p>
+                </div>
+            </div>
+
+            <!-- Conversation -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Conversation</h5>
+                </div>
+                <div class="card-body">
+                    {% if ticket.replies %}
+                        {% for reply in ticket.replies %}
+                            <div class="media mb-3">
+                                <div class="media-body">
+                                    <div class="d-flex justify-content-between">
+                                        <h6 class="mt-0">
+                                            {% if reply.user.role == 'restaurant_owner' %}
+                                                <span class="badge badge-info">You (Restaurant Owner)</span>
+                                            {% else %}
+                                                <span class="badge badge-primary">{{ reply.user.username }} (Customer)</span>
+                                            {% endif %}
+                                        </h6>
+                                        <small class="text-muted">{{ reply.created_at.strftime('%B %d, %Y at %I:%M %p') }}</small>
+                                    </div>
+                                    <p>{{ reply.message }}</p>
+                                </div>
+                            </div>
+                            {% if not loop.last %}
+                                <hr>
+                            {% endif %}
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">No replies yet. Please respond to the customer.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Status Update -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Update Status</h5>
+                </div>
+                <div class="card-body">
+                    <form id="statusForm">
+                        <div class="form-group">
+                            <label for="status" class="form-label">Status</label>
+                            <select id="status" name="status" class="form-control">
+                                <option value="open" {{ 'selected' if ticket.status == 'open' }}>Open</option>
+                                <option value="in_progress" {{ 'selected' if ticket.status == 'in_progress' }}>In Progress</option>
+                                <option value="resolved" {{ 'selected' if ticket.status == 'resolved' }}>Resolved</option>
+                                <option value="closed" {{ 'selected' if ticket.status == 'closed' }}>Closed</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Update Status</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Add Reply Form -->
+            {% if ticket.status in ['open', 'in_progress'] %}
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Reply to Customer</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="replyForm">
+                            <div class="form-group">
+                                <textarea id="replyMessage" class="form-control" rows="4" 
+                                          placeholder="Type your reply to the customer..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Send Reply</button>
+                        </form>
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <strong>Ticket {{ ticket.status.title() }}:</strong> 
+                    This ticket has been {{ ticket.status }}. You cannot add more replies.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="text-center mt-3">
+        <a href="{{ url_for('restaurant_tickets') }}" class="btn btn-secondary">Back to Tickets</a>
+        <a href="{{ url_for('restaurant_orders') }}" class="btn btn-outline-primary">View Orders</a>
+    </div>
+</div>
+
+<script>
+    // Status update form
+    document.getElementById('statusForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const status = document.getElementById('status').value;
+        
+        fetch('/api/restaurant/ticket/update-status', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                ticket_id: {{ ticket.id }},
+                status: status
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while updating the status');
+        });
+    });
+
+    // Reply form
+    document.getElementById('replyForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const message = document.getElementById('replyMessage').value.trim();
+        
+        if (message.length < 5) {
+            alert('Reply must be at least 5 characters long!');
+            return;
+        }
+        
+        fetch('/api/restaurant/ticket/reply', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                ticket_id: {{ ticket.id }},
+                message: message
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while sending the reply');
+        });
+    });
+</script>
+{% endblock %}

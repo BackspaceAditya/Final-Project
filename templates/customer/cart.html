@@ -36,8 +36,19 @@
                         {% for item_data in data.cart_items %}
                         <div class="cart-item">
                             <div class="cart-item-info">
-                                <h4>{{ item_data.cart_item.menu_item.name }}</h4>
-                                <p class="item-price">₹{{ "%.2f"|format(item_data.cart_item.menu_item.price * 83) }} each</p>
+                                <h4>{{ item_data.cart_item.menu_item.name }}
+                                    {% if item_data.is_deal %}
+                                    <span class="badge badge-danger" style="font-size: 0.7rem; margin-left: 8px;">40% OFF</span>
+                                    {% endif %}
+                                </h4>
+                                <div class="item-price">
+                                    {% if item_data.is_deal %}
+                                    <span class="discounted-price">{{ (item_data.discounted_price * 83)|clean_inr }} each</span>
+                                    <span class="original-price">{{ (item_data.original_price * 83)|clean_inr }}</span>
+                                    {% else %}
+                                    <span>{{ (item_data.cart_item.menu_item.price * 83)|clean_inr }} each</span>
+                                    {% endif %}
+                                </div>
                                 {% if item_data.cart_item.special_instructions %}
                                 <p class="special-instructions">
                                     <i class="fas fa-sticky-note"></i>

@@ -110,6 +110,7 @@ class MenuItem(db.Model):
     is_non_veg = db.Column(db.Boolean, default=False)
     is_todays_special = db.Column(db.Boolean, default=False)
     is_deal_of_day = db.Column(db.Boolean, default=False)
+    deals_of_day = db.Column(db.Boolean, default=False)  # 40% discount deal
     restaurant_id = db.Column(db.Integer, db.ForeignKey('restaurant.id'), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     order_count = db.Column(db.Integer, default=0)
@@ -122,14 +123,20 @@ class MenuItem(db.Model):
     
     @property
     def is_mostly_ordered(self):
-        """Check if item is mostly ordered (more than 10 times today)"""
-        from datetime import datetime, date
-        today = date.today()
-        today_orders = OrderItem.query.join(Order).filter(
+        """Check if item is mostly ordered (total quantity > 10 today)."""
+        from datetime import datetime, timedelta
+        # Use UTC day window for robustness
+        now = datetime.utcnow()
+        start_of_day = datetime(now.year, now.month, now.day)
+        end_of_day = start_of_day + timedelta(days=1)
+
+        total_qty_today = db.session.query(db.func.coalesce(db.func.sum(OrderItem.quantity), 0)).join(Order).filter(
             OrderItem.menu_item_id == self.id,
-            db.func.date(Order.created_at) == today
-        ).count()
-        return today_orders > 10
+            Order.created_at >= start_of_day,
+            Order.created_at < end_of_day
+        ).scalar() or 0
+
+        return total_qty_today > 10
     
     @property
     def display_category(self):
@@ -139,6 +146,13 @@ class MenuItem(db.Model):
         elif self.category == 'Food' and self.food_type:
             return self.food_type
         return self.category
+    
+    @property
+    def discounted_price(self):
+        """Get discounted price for deals of the day (40% off)"""
+        if self.deals_of_day:
+            return round(self.price * 0.6, 2)  # 40% discount
+        return self.price
 
 class Order(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -222,3 +236,48 @@ class Cart(db.Model):
     
     def __repr__(self):
         return f'<Cart {self.id}>'
+
+class Ticket(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    customer_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    restaurant_id = db.Column(db.Integer, db.ForeignKey('restaurant.id'), nullable=False)
+    order_id = db.Column(db.Integer, db.ForeignKey('order.id'), nullable=False)
+    subject = db.Column(db.String(200), nullable=False)
+    message = db.Column(db.Text, nullable=False)
+    status = db.Column(db.String(20), default='open')  # 'open', 'in_progress', 'resolved', 'closed'
+    priority = db.Column(db.String(10), default='medium')  # 'low', 'medium', 'high', 'urgent'
+    ticket_type = db.Column(db.String(20), default='complaint')  # 'complaint', 'suggestion', 'inquiry'
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    # Relationships
+    customer = db.relationship('User', backref='tickets')
+    restaurant = db.relationship('Restaurant', backref='tickets')
+    order = db.relationship('Order', backref='tickets')
+    replies = db.relationship('TicketReply', backref='ticket', lazy=True, cascade='all, delete-orphan')
+    
+    def __repr__(self):
+        return f'<Ticket {self.id}>'
+    
+    @property
+    def is_open(self):
+        return self.status in ['open', 'in_progress']
+    
+    @property
+    def last_reply(self):
+        if self.replies:
+            return max(self.replies, key=lambda r: r.created_at)
+        return None
+
+class TicketReply(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    ticket_id = db.Column(db.Integer, db.ForeignKey('ticket.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    message = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    # Relationships
+    user = db.relationship('User', backref='ticket_replies')
+    
+    def __repr__(self):
+        return f'<TicketReply {self.id}>'

@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}My Tickets - JustEat{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 1000px; margin: 2rem auto; padding: 2rem;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>My Support Tickets</h2>
+        <a href="{{ url_for('order_history') }}" class="btn btn-outline-primary">View Orders</a>
+    </div>
+
+    <!-- Status overview -->
+    <div class="row mb-4">
+        <div class="col-6 col-md-3 mb-3">
+            <a class="text-decoration-none" href="{{ url_for('customer_tickets') }}">
+                <div class="card ticket-stat-card h-100 {{ '' if status_filter == '' else '' }}">
+                    <div class="card-body text-center">
+                        <div class="ticket-stat-label">All</div>
+                        <div class="ticket-stat-count">{{ status_counts.all if status_counts else 0 }}</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3 mb-3">
+            <a class="text-decoration-none" href="{{ url_for('customer_tickets', status='open') }}">
+                <div class="card ticket-stat-card h-100 {{ 'active' if status_filter == 'open' else '' }}">
+                    <div class="card-body text-center">
+                        <div class="ticket-stat-label">Open</div>
+                        <div class="ticket-stat-count">{{ status_counts.open if status_counts else 0 }}</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3 mb-3">
+            <a class="text-decoration-none" href="{{ url_for('customer_tickets', status='in_progress') }}">
+                <div class="card ticket-stat-card h-100 {{ 'active' if status_filter == 'in_progress' else '' }}">
+                    <div class="card-body text-center">
+                        <div class="ticket-stat-label">In Progress</div>
+                        <div class="ticket-stat-count">{{ status_counts.in_progress if status_counts else 0 }}</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3 mb-3">
+            <a class="text-decoration-none" href="{{ url_for('customer_tickets', status='resolved') }}">
+                <div class="card ticket-stat-card h-100 {{ 'active' if status_filter == 'resolved' else '' }}">
+                    <div class="card-body text-center">
+                        <div class="ticket-stat-label">Resolved</div>
+                        <div class="ticket-stat-count">{{ status_counts.resolved if status_counts else 0 }}</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Filters (compact) -->
+    <form method="GET" class="mb-3 d-flex align-items-center gap-2">
+        <label for="status" class="mr-2 mb-0">Status</label>
+        <select id="status" name="status" class="form-control w-auto">
+            <option value="">All</option>
+            <option value="open" {{ 'selected' if status_filter == 'open' }}>Open</option>
+            <option value="in_progress" {{ 'selected' if status_filter == 'in_progress' }}>In Progress</option>
+            <option value="resolved" {{ 'selected' if status_filter == 'resolved' }}>Resolved</option>
+            <option value="closed" {{ 'selected' if status_filter == 'closed' }}>Closed</option>
+        </select>
+        <button type="submit" class="btn btn-primary ml-2">Apply</button>
+        <a href="{{ url_for('customer_tickets') }}" class="btn btn-outline-secondary ml-2">Clear</a>
+    </form>
+
+    <!-- Tickets List -->
+    {% if tickets and tickets.items %}
+        <div class="row">
+            {% for ticket in tickets.items %}
+                <div class="col-md-6 mb-4">
+                    <div class="card ticket-card h-100">
+                        <div class="card-body">
+                            <div class="ticket-row ticket-header">
+                                <div class="ticket-left">
+                                    <div class="ticket-id">Ticket #{{ ticket.id }}</div>
+                                    <div class="ticket-subject">{{ ticket.subject }}</div>
+                                </div>
+                                <div class="ticket-right">
+                                    <span class="badge badge-{{ 'success' if ticket.status == 'resolved' else 'warning' if ticket.status == 'in_progress' else 'danger' if ticket.status == 'closed' else 'primary' }}">
+                                        {{ ticket.status.title() }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="ticket-row ticket-message-row">
+                                <p class="ticket-message text-muted">{{ ticket.message[:140] }}{% if ticket.message|length > 140 %}...{% endif %}</p>
+                            </div>
+
+                            <div class="ticket-row ticket-meta-grid">
+                                <div class="meta-item">
+                                    <div class="meta-label">Type</div>
+                                    <div class="meta-value">{{ ticket.ticket_type.title() }}</div>
+                                </div>
+                                <div class="meta-item">
+                                    <div class="meta-label">Priority</div>
+                                    <div class="meta-value">
+                                        <span class="badge badge-{{ 'danger' if ticket.priority == 'urgent' else 'warning' if ticket.priority == 'high' else 'info' if ticket.priority == 'medium' else 'secondary' }} badge-sm">{{ ticket.priority.title() }}</span>
+                                    </div>
+                                </div>
+                                <div class="meta-item">
+                                    <div class="meta-label">Restaurant</div>
+                                    <div class="meta-value">{{ ticket.restaurant.name }}</div>
+                                </div>
+                                <div class="meta-item">
+                                    <div class="meta-label">Order</div>
+                                    <div class="meta-value">#{{ ticket.order.id }}</div>
+                                </div>
+                            </div>
+
+                            <div class="ticket-row ticket-footer">
+                                <div class="dates text-muted">
+                                    Created: {{ ticket.created_at.strftime('%b %d, %Y') }}{% if ticket.last_reply %} • Last Reply: {{ ticket.last_reply.created_at.strftime('%b %d, %Y') }}{% endif %}
+                                </div>
+                                <div class="actions">
+                                    <a href="{{ url_for('view_ticket', ticket_id=ticket.id) }}" class="btn btn-primary btn-sm">Details</a>
+                                    <a href="{{ url_for('order_details', order_id=ticket.order.id) }}" class="btn btn-outline-secondary btn-sm">Order</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if tickets.pages > 1 %}
+            <nav aria-label="Tickets pagination">
+                <ul class="pagination justify-content-center">
+                    {% if tickets.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('customer_tickets', page=tickets.prev_num, status=status_filter) }}">Previous</a>
+                        </li>
+                    {% endif %}
+                    
+                    {% for page_num in tickets.iter_pages() %}
+                        {% if page_num %}
+                            {% if page_num != tickets.page %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('customer_tickets', page=page_num, status=status_filter) }}">{{ page_num }}</a>
+                                </li>
+                            {% else %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ page_num }}</span>
+                                </li>
+                            {% endif %}
+                        {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if tickets.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('customer_tickets', page=tickets.next_num, status=status_filter) }}">Next</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="text-center py-5">
+            <div class="card">
+                <div class="card-body">
+                    <h5>No tickets found</h5>
+                    <p class="text-muted">
+                        {% if status_filter %}
+                            No tickets found with status "{{ status_filter.title() }}".
+                        {% else %}
+                            You haven't created any support tickets yet.
+                        {% endif %}
+                    </p>
+                    <a href="{{ url_for('order_history') }}" class="btn btn-primary">View My Orders</a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

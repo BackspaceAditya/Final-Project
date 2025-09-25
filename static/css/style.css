@@ -280,6 +280,101 @@ body {
     font-weight: 500;
 }
 
+/* Ticket page improvements */
+.ticket-stat-card {
+    border: 1px solid var(--border-color);
+}
+.ticket-stat-card.active, .ticket-stat-card:hover {
+    border-color: var(--primary-color);
+    box-shadow: var(--shadow-light);
+}
+.ticket-stat-label {
+    color: var(--text-secondary);
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+.ticket-stat-count {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+.ticket-card .ticket-id {
+    font-size: 0.9rem;
+    color: var(--text-light);
+    margin-bottom: 0.25rem;
+}
+.ticket-card .ticket-subject {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+.ticket-card .ticket-message {
+    margin: 0.5rem 0 0.75rem 0;
+}
+.gap-2 { gap: 0.5rem; }
+
+/* Ticket card structured layout */
+.ticket-card .card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.ticket-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.ticket-header {
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.ticket-message-row {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+}
+
+.ticket-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.meta-label {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.meta-value {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.ticket-footer {
+    padding-top: 0.5rem;
+}
+
+@media (max-width: 768px) {
+    .ticket-meta-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 .badge-vegetarian {
     background: #e8f5e8;
     color: #2e7d32;
@@ -1201,5 +1296,175 @@ body {
     .form-group .field-error {
         position: static;
         margin-top: 0.25rem;
+    }
+}
+
+/* Deal Card Styles */
+.deal-card {
+    position: relative;
+    border: 2px solid var(--primary-color);
+    background: linear-gradient(135deg, #fff 0%, #f8fff8 100%);
+}
+
+.deal-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--error-color);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    z-index: 10;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.price-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.menu-item-price.discounted {
+    color: var(--primary-color);
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.menu-item-price.original {
+    color: var(--text-light);
+    text-decoration: line-through;
+    font-size: 0.9rem;
+    margin-top: 2px;
+}
+
+.deals-of-day h2 {
+    color: var(--primary-color);
+    font-weight: bold;
+}
+
+.badge-danger {
+    background-color: var(--error-color);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+/* Cart Deal Styles */
+.cart-item .discounted-price {
+    color: var(--primary-color);
+    font-weight: bold;
+    font-size: 1rem;
+}
+
+.cart-item .original-price {
+    color: var(--text-light);
+    text-decoration: line-through;
+    font-size: 0.85rem;
+    margin-left: 8px;
+}
+
+/* Menu Item Card Deal Styles */
+.menu-item .discounted-price {
+    color: var(--primary-color);
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.menu-item .original-price {
+    color: var(--text-light);
+    text-decoration: line-through;
+    font-size: 0.9rem;
+    margin-left: 8px;
+}
+
+/* =========================
+   Restaurant Cards Polishing
+   ========================= */
+.restaurants-grid .grid .card.restaurant-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.restaurant-image-container {
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    overflow: hidden;
+}
+
+.restaurant-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.restaurant-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1 1 auto;
+}
+
+.restaurant-name {
+    font-size: 1.25rem;
+    line-height: 1.2;
+    margin: 0.25rem 0 0;
+}
+
+.restaurant-cuisine {
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.restaurant-description {
+    margin-top: 0.25rem;
+    margin-bottom: 0.75rem;
+    color: var(--text-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Align meta row neatly with equal spacing */
+.restaurant-meta {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 0.75rem;
+    row-gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 0.75rem;
+}
+
+.restaurant-meta > div {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    white-space: nowrap;
+}
+
+.restaurant-meta i {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+}
+
+.restaurant-meta .star {
+    color: #f4b400;
+}
+
+.restaurant-footer {
+    margin-top: auto;
+    padding-top: 0.75rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .restaurant-meta {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }

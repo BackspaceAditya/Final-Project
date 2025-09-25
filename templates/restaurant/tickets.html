@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Support Tickets - JustEat{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 1200px; margin: 2rem auto; padding: 2rem;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Support Tickets</h2>
+        <div>
+            <a href="{{ url_for('restaurant_dashboard') }}" class="btn btn-outline-primary">Dashboard</a>
+            <a href="{{ url_for('restaurant_orders') }}" class="btn btn-outline-secondary">Orders</a>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-3">
+                    <label for="status" class="form-label">Status</label>
+                    <select id="status" name="status" class="form-control">
+                        <option value="">All Statuses</option>
+                        <option value="open" {{ 'selected' if status_filter == 'open' }}>Open</option>
+                        <option value="in_progress" {{ 'selected' if status_filter == 'in_progress' }}>In Progress</option>
+                        <option value="resolved" {{ 'selected' if status_filter == 'resolved' }}>Resolved</option>
+                        <option value="closed" {{ 'selected' if status_filter == 'closed' }}>Closed</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="priority" class="form-label">Priority</label>
+                    <select id="priority" name="priority" class="form-control">
+                        <option value="">All Priorities</option>
+                        <option value="low" {{ 'selected' if priority_filter == 'low' }}>Low</option>
+                        <option value="medium" {{ 'selected' if priority_filter == 'medium' }}>Medium</option>
+                        <option value="high" {{ 'selected' if priority_filter == 'high' }}>High</option>
+                        <option value="urgent" {{ 'selected' if priority_filter == 'urgent' }}>Urgent</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a href="{{ url_for('restaurant_tickets') }}" class="btn btn-outline-secondary ml-2">Clear</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tickets Table -->
+    {% if tickets and tickets.items %}
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Ticket ID</th>
+                                <th>Customer</th>
+                                <th>Order</th>
+                                <th>Subject</th>
+                                <th>Type</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ticket in tickets.items %}
+                                <tr>
+                                    <td>
+                                        <strong>#{{ ticket.id }}</strong>
+                                        {% if ticket.replies %}
+                                            <span class="badge badge-info badge-sm">{{ ticket.replies|length }} replies</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ ticket.customer.username }}</td>
+                                    <td>#{{ ticket.order.id }}</td>
+                                    <td>
+                                        <div style="max-width: 200px;">
+                                            <strong>{{ ticket.subject }}</strong>
+                                            <br>
+                                            <small class="text-muted">{{ ticket.message[:50] }}{% if ticket.message|length > 50 %}...{% endif %}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-secondary">{{ ticket.ticket_type.title() }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-{{ 'danger' if ticket.priority == 'urgent' else 'warning' if ticket.priority == 'high' else 'info' if ticket.priority == 'medium' else 'secondary' }}">
+                                            {{ ticket.priority.title() }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-{{ 'success' if ticket.status == 'resolved' else 'warning' if ticket.status == 'in_progress' else 'danger' if ticket.status == 'closed' else 'primary' }}">
+                                            {{ ticket.status.title() }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <small>{{ ticket.created_at.strftime('%b %d, %Y') }}</small>
+                                        <br>
+                                        <small class="text-muted">{{ ticket.created_at.strftime('%I:%M %p') }}</small>
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('restaurant_view_ticket', ticket_id=ticket.id) }}" class="btn btn-primary btn-sm">View</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        {% if tickets.pages > 1 %}
+            <nav aria-label="Tickets pagination" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if tickets.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('restaurant_tickets', page=tickets.prev_num, status=status_filter, priority=priority_filter) }}">Previous</a>
+                        </li>
+                    {% endif %}
+                    
+                    {% for page_num in tickets.iter_pages() %}
+                        {% if page_num %}
+                            {% if page_num != tickets.page %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('restaurant_tickets', page=page_num, status=status_filter, priority=priority_filter) }}">{{ page_num }}</a>
+                                </li>
+                            {% else %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ page_num }}</span>
+                                </li>
+                            {% endif %}
+                        {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if tickets.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('restaurant_tickets', page=tickets.next_num, status=status_filter, priority=priority_filter) }}">Next</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="text-center py-5">
+            <div class="card">
+                <div class="card-body">
+                    <h5>No tickets found</h5>
+                    <p class="text-muted">
+                        {% if status_filter or priority_filter %}
+                            No tickets found with the selected filters.
+                        {% else %}
+                            No support tickets have been created yet.
+                        {% endif %}
+                    </p>
+                    <a href="{{ url_for('restaurant_dashboard') }}" class="btn btn-primary">Back to Dashboard</a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
