@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, request
 from flask_login import LoginManager
 import logging
 import os
@@ -54,6 +54,20 @@ def create_app():
     register_auth_routes(app)
     register_customer_routes(app)
     register_owner_routes(app)
+
+    # Prevent cached pages from being shown after logout (except static assets)
+    @app.after_request
+    def add_no_cache_headers(response):
+        try:
+            path = request.path or ''
+            if not path.startswith('/static/'):
+                response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+                response.headers['Pragma'] = 'no-cache'
+                response.headers['Expires'] = '0'
+        except Exception:
+            # If anything goes wrong, still return the response safely
+            pass
+        return response
 
     return app
 

@@ -82,24 +82,28 @@
                     <p class="restaurant-description">{{ restaurant.description[:100] }}{% if restaurant.description|length > 100 %}...{% endif %}</p>
                     
                     <div class="restaurant-meta">
-                        <div class="rating">
-                            <i class="fas fa-star star"></i>
-                            <span>{{ restaurant.get_average_rating() }} ({{ restaurant.reviews|length }})</span>
+                        <div class="restaurant-meta-row">
+                            <div class="rating">
+                                <i class="fas fa-star star"></i>
+                                <span>{{ restaurant.get_average_rating() }} ({{ restaurant.reviews|length }})</span>
+                            </div>
+                            <div class="delivery-info">
+                                <i class="fas fa-clock"></i>
+                                <span>{{ restaurant.delivery_time }} min</span>
+                            </div>
                         </div>
-                        <div class="delivery-info">
-                            <i class="fas fa-clock"></i>
-                            <span>{{ restaurant.delivery_time }} min</span>
+                        <div class="restaurant-meta-row">
+                            <div class="delivery-fee">
+                                <i class="fas fa-truck"></i>
+                                <span>{{ (restaurant.delivery_fee * 83)|clean_inr }}</span>
+                            </div>
+                            {% if restaurant.distance and restaurant.distance < 999999 %}
+                            <div class="distance">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>{{ "%.1f"|format(restaurant.distance) }} km</span>
+                            </div>
+                            {% endif %}
                         </div>
-                        <div class="delivery-fee">
-                            <i class="fas fa-truck"></i>
-                            <span>{{ (restaurant.delivery_fee * 83)|clean_inr }}</span>
-                        </div>
-                        {% if restaurant.distance and restaurant.distance < 999999 %}
-                        <div class="distance">
-                            <i class="fas fa-map-marker-alt"></i>
-                            <span>{{ "%.1f"|format(restaurant.distance) }} km</span>
-                        </div>
-                        {% endif %}
                     </div>
                     
                     <div class="restaurant-footer">
@@ -166,17 +170,24 @@
     
     .restaurant-meta {
         display: flex;
-        justify-content: space-between;
-        align-items: center;
+        flex-direction: column;
+        gap: 0.35rem;
         margin-bottom: 1rem;
         font-size: 0.9rem;
         color: var(--text-secondary);
     }
     
-    .restaurant-meta > div {
+    .restaurant-meta-row {
         display: flex;
         align-items: center;
-        gap: 0.25rem;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+    
+    .restaurant-meta-row > div {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
     }
     
     .restaurant-footer {
@@ -238,11 +249,8 @@
     }
     
     @media (max-width: 768px) {
-        .restaurant-meta {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 0.5rem;
-        }
+        .restaurant-meta { gap: 0.5rem; }
+        .restaurant-meta-row { gap: 0.75rem; }
         
         .restaurant-footer {
             flex-direction: column;

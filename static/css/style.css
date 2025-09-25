@@ -16,6 +16,8 @@
     --error-color: #dc3545;
     --success-color: #28a745;
     --warning-color: #ffc107;
+    --glass-bg: rgba(255, 255, 255, 0.12);
+    --glass-border: rgba(255, 255, 255, 0.22);
 }
 
 * {
@@ -813,39 +815,35 @@ body {
     font-weight: bold;
 }
 
-/* Toast Notifications */
+/* Toast Notifications - Glassmorphism */
 .toast {
     position: fixed;
     top: 20px;
     right: 20px;
-    background: var(--background-white);
-    border-radius: var(--border-radius);
-    box-shadow: var(--shadow-medium);
-    padding: 1rem 1.5rem;
+    background: linear-gradient(135deg, rgba(255,255,255,0.18), rgba(255,255,255,0.10));
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: var(--border-radius-large);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+    padding: 1rem 1.25rem;
     z-index: 9999;
-    transform: translateX(400px);
-    transition: transform 0.3s ease;
+    min-width: 300px;
+    max-width: 420px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transform: translateY(-10px) translateX(20px);
+    opacity: 0;
+    transition: opacity 220ms ease, transform 220ms ease;
 }
 
 .toast.show {
-    transform: translateX(0);
+    transform: translateY(0) translateX(0);
+    opacity: 1;
 }
 
-.toast.success {
-    border-left: 4px solid var(--primary-color);
-}
-
-.toast.error {
-    border-left: 4px solid #dc3545;
-}
-
-.toast.warning {
-    border-left: 4px solid #ffc107;
-}
-
-.toast.info {
-    border-left: 4px solid #17a2b8;
-}
+.toast.success { border-left: 4px solid var(--success-color); }
+.toast.error { border-left: 4px solid var(--error-color); }
+.toast.warning { border-left: 4px solid var(--warning-color); }
+.toast.info { border-left: 4px solid #17a2b8; }
 
 /* Loading Spinner */
 .spinner {
@@ -1217,43 +1215,11 @@ body {
     100% { transform: rotate(360deg); }
 }
 
-/* Toast notification styles */
-.toast {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    background: var(--background-white);
-    border: 1px solid var(--border-color);
-    border-radius: var(--border-radius);
-    box-shadow: var(--shadow-medium);
-    padding: 1rem 1.5rem;
-    z-index: 9999;
-    min-width: 300px;
-    max-width: 400px;
-    transform: translateX(100%);
-    transition: transform 0.3s ease-in-out;
-}
-
-.toast.show {
-    transform: translateX(0);
-}
-
-.toast.success {
-    border-left: 4px solid var(--success-color);
-}
-
-.toast.error {
-    border-left: 4px solid var(--error-color);
-}
-
-.toast.warning {
-    border-left: 4px solid var(--warning-color);
-}
-
-.toast-header {
+/* Refined toast (deduped) */
+.toast .toast-header {
     display: flex;
     align-items: center;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.25rem;
 }
 
 .toast-icon {
@@ -1297,6 +1263,41 @@ body {
         position: static;
         margin-top: 0.25rem;
     }
+}
+
+/* Flash messages rendered from server adopt same glassy toast look */
+.flash-messages { position: fixed; top: 80px; right: 20px; z-index: 9999; }
+.flash-message.toast {
+    background: linear-gradient(135deg, rgba(255,255,255,0.18), rgba(255,255,255,0.10));
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: var(--border-radius-large);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+    padding: 0.9rem 1.1rem;
+    min-width: 300px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--text-primary);
+    transform: translateY(-10px) translateX(20px);
+    opacity: 0;
+    animation: toastIn 240ms ease forwards;
+}
+
+.flash-message.toast.success { border-left: 4px solid var(--success-color); }
+.flash-message.toast.error { border-left: 4px solid var(--error-color); }
+.flash-message.toast.warning { border-left: 4px solid var(--warning-color); }
+.flash-message.toast.info { border-left: 4px solid #17a2b8; }
+
+@keyframes toastIn {
+    from { opacity: 0; transform: translateY(-10px) translateX(20px); }
+    to { opacity: 1; transform: translateY(0) translateX(0); }
+}
+
+@keyframes toastOut {
+    from { opacity: 1; transform: translateY(0) translateX(0); }
+    to { opacity: 0; transform: translateY(-10px) translateX(20px); }
 }
 
 /* Deal Card Styles */

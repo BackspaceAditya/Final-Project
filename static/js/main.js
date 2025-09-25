@@ -1,26 +1,39 @@
 // JustEat - Main JavaScript Functions
 
 // Toast Notification System
-function showToast(message, type = 'info') {
+function showToast(message, type = 'info', options = {}) {
+    const { title = '', duration = 4000 } = options;
     const toast = document.createElement('div');
     toast.className = `toast ${type}`;
+    const icon = type === 'success' ? '✔️' : type === 'error' ? '❌' : type === 'warning' ? '⚠️' : 'ℹ️';
     toast.innerHTML = `
-        <div class="toast-content">
-            <span>${message}</span>
-            <button class="close" onclick="this.parentElement.parentElement.remove()">&times;</button>
+        <div class="toast-header">
+            <span class="toast-icon">${icon}</span>
+            <span class="toast-title">${title || type.charAt(0).toUpperCase() + type.slice(1)}</span>
+            <span style="margin-left:auto"></span>
+            <button class="close" aria-label="Close">&times;</button>
         </div>
+        <div class="toast-message">${message}</div>
     `;
-    
+
     document.body.appendChild(toast);
-    
-    // Show toast
-    setTimeout(() => toast.classList.add('show'), 100);
-    
-    // Auto remove after 5 seconds
-    setTimeout(() => {
+
+    // Show toast with animation
+    requestAnimationFrame(() => toast.classList.add('show'));
+
+    // Dismiss behavior
+    const removeToast = () => {
         toast.classList.remove('show');
-        setTimeout(() => toast.remove(), 300);
-    }, 5000);
+        // sync with CSS transition
+        setTimeout(() => toast.remove(), 220);
+    };
+    toast.querySelector('.close').addEventListener('click', removeToast);
+
+    // Auto remove after duration
+    const timeoutId = setTimeout(removeToast, duration);
+
+    // Pause on hover
+    toast.addEventListener('mouseenter', () => clearTimeout(timeoutId));
 }
 
 // Cart Management
@@ -435,13 +448,16 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
     
-    // Auto-hide flash messages
-    const flashMessages = document.querySelectorAll('.flash-message');
-    flashMessages.forEach(message => {
-        setTimeout(() => {
-            message.style.opacity = '0';
-            setTimeout(() => message.remove(), 300);
-        }, 5000);
+    // Enhance server-rendered flash messages with fade-out
+    const flashMessages = document.querySelectorAll('.flash-message.toast');
+    flashMessages.forEach(node => {
+        const closeBtn = node.querySelector('.close');
+        const removeNode = () => {
+            node.style.animation = 'toastOut 200ms ease forwards';
+            setTimeout(() => node.remove(), 200);
+        };
+        if (closeBtn) closeBtn.addEventListener('click', removeNode);
+        setTimeout(removeNode, 4500);
     });
 });
 

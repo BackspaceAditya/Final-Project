@@ -457,7 +457,6 @@ def register_customer_routes(app):
                 subject = sanitize_input(request.form.get('subject', ''))
                 message = sanitize_input(request.form.get('message', ''))
                 ticket_type = request.form.get('ticket_type', 'complaint')
-                priority = request.form.get('priority', 'medium')
 
                 if not subject or len(subject.strip()) < 5:
                     flash('Subject must be at least 5 characters long', 'error')
@@ -471,9 +470,7 @@ def register_customer_routes(app):
                     flash('Invalid ticket type', 'error')
                     return render_template('customer/create_ticket.html', order=order)
 
-                if priority not in ['low', 'medium', 'high', 'urgent']:
-                    flash('Invalid priority level', 'error')
-                    return render_template('customer/create_ticket.html', order=order)
+                # Priority field removed from UI; ignore any provided value and default server-side if needed
 
                 existing_ticket = Ticket.query.filter_by(order_id=order_id).first()
                 if existing_ticket:
@@ -487,7 +484,7 @@ def register_customer_routes(app):
                     subject=subject.strip(),
                     message=message.strip(),
                     ticket_type=ticket_type,
-                    priority=priority,
+                    # priority removed
                 )
 
                 db.session.add(ticket)

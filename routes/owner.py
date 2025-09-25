@@ -463,15 +463,11 @@ def register_owner_routes(app):
         try:
             page = request.args.get('page', 1, type=int)
             status_filter = request.args.get('status', '')
-            priority_filter = request.args.get('priority', '')
 
             query = Ticket.query.join(Restaurant).filter(Restaurant.owner_id == current_user.id)
 
             if status_filter:
                 query = query.filter(Ticket.status == status_filter)
-
-            if priority_filter:
-                query = query.filter(Ticket.priority == priority_filter)
 
             tickets = query.order_by(Ticket.created_at.desc()).paginate(page=page, per_page=15, error_out=False)
 
@@ -479,7 +475,6 @@ def register_owner_routes(app):
                 'restaurant/tickets.html',
                 tickets=tickets,
                 status_filter=status_filter,
-                priority_filter=priority_filter,
             )
         except Exception as e:
             logger.error(f'Restaurant tickets error: {str(e)}')
@@ -488,7 +483,6 @@ def register_owner_routes(app):
                 'restaurant/tickets.html',
                 tickets=None,
                 status_filter='',
-                priority_filter='',
             )
 
     @app.route('/restaurant/ticket/<int:ticket_id>')

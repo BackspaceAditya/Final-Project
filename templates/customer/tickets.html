@@ -95,12 +95,7 @@
                                     <div class="meta-label">Type</div>
                                     <div class="meta-value">{{ ticket.ticket_type.title() }}</div>
                                 </div>
-                                <div class="meta-item">
-                                    <div class="meta-label">Priority</div>
-                                    <div class="meta-value">
-                                        <span class="badge badge-{{ 'danger' if ticket.priority == 'urgent' else 'warning' if ticket.priority == 'high' else 'info' if ticket.priority == 'medium' else 'secondary' }} badge-sm">{{ ticket.priority.title() }}</span>
-                                    </div>
-                                </div>
+                                
                                 <div class="meta-item">
                                     <div class="meta-label">Restaurant</div>
                                     <div class="meta-value">{{ ticket.restaurant.name }}</div>
